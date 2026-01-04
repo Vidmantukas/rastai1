@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b6aa6" />
+  <title>Rąstų skaičiuoklė</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root{
+      --bg:#5c007a; --panel:#0b6aa6; --panel2:#0a5f96;
+      --line:rgba(255,255,255,.18); --shadow:0 10px 24px rgba(0,0,0,.25);
+      --c1:#d64fff; --c2:#ff3b3b; --c3:#28a0ff;
+      --btn:#1e88e5; --btn2:#1565c0; --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;}
+    body{ background:var(--bg); color:#fff; }
+    .topbar{height:56px;padding:0 12px;background:linear-gradient(180deg,var(--panel),var(--panel2));
+      display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 20px rgba(0,0,0,.25);
+      position:sticky;top:0;z-index:10;}
+    .left,.right{display:flex;align-items:center;gap:10px;}
+    .iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.22);
+      background:rgba(255,255,255,.10);color:#fff;font-weight:900;cursor:pointer;display:grid;place-items:center;user-select:none;}
+    .title{font-weight:900;letter-spacing:.2px}
+    .wrap{padding:12px;max-width:760px;margin:0 auto;}
+    .card{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:var(--radius);
+      box-shadow:var(--shadow);overflow:hidden;}
+    .row{display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid rgba(255,255,255,.15);gap:10px;}
+    .row:last-child{border-bottom:none}
+    .meta{display:flex;flex-direction:column;gap:4px}
+    .name{font-weight:1000}
+    .sub{opacity:.85;font-size:12px}
+    .go{width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.22);
+      background:rgba(255,255,255,.10);color:#fff;font-size:18px;font-weight:1000;display:grid;place-items:center;cursor:pointer;}
+    .projHeader{display:flex;align-items:center;justify-content:space-between;padding:12px;background:rgba(0,0,0,.08);
+      border-bottom:1px solid rgba(255,255,255,.15);gap:10px;}
+    .actions{display:flex;gap:10px}
+    .primaryBtn{padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.18);
+      background:linear-gradient(180deg,var(--btn),var(--btn2));color:#fff;font-weight:1000;cursor:pointer;user-select:none;}
+    .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);}
+    .tab{padding:10px 8px;text-align:center;font-weight:1000;cursor:pointer;user-select:none;border-right:1px solid rgba(255,255,255,.12);}
+    .tab:last-child{border-right:none}
+    .tab.active{background:rgba(0,0,0,.18)}
+    .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:middle;}
+    .dot.c1{background:var(--c1)} .dot.c2{background:var(--c2)} .dot.c3{background:var(--c3)}
+    .diamRow{display:grid;grid-template-columns:62px 1fr 62px;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.15);align-items:center;}
+    .dLabel{font-weight:1000;opacity:.95;text-align:center;}
+    .counts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:stretch;}
+    .pill{border-radius:12px;padding:10px 8px;color:#fff;font-weight:1000;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none;}
+    .pill small{opacity:.9;font-weight:900}
+    .pill.c1{background:rgba(214,79,255,.88)} .pill.c2{background:rgba(255,59,59,.88)} .pill.c3{background:rgba(40,160,255,.88)}
+    .pill .val{font-size:16px} .pill .m3{font-size:12px;opacity:.95}
+    .plusBtn,.undoBtn{width:56px;height:56px;border-radius:16px;border:1px solid rgba(255,255,255,.18);
+      background:rgba(255,255,255,.10);color:#fff;display:grid;place-items:center;cursor:pointer;user-select:none;}
+    .plusBtn{font-weight:1000;font-size:22px} .undoBtn{font-weight:1000;font-size:16px}
+    .totals{display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(0,0,0,.10);border-top:1px solid rgba(255,255,255,.15);gap:10px;}
+    .box{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:140px;}
+    .k{opacity:.85;font-weight:900;font-size:12px} .v{font-weight:1100;font-size:18px}
+    .modalBack{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:50;}
+    .modal{width:min(520px,100%);background:#0b6aa6;border-radius:16px;border:1px solid rgba(255,255,255,.20);overflow:hidden;box-shadow:var(--shadow);}
+    .modalHead{padding:12px 14px;font-weight:1100;background:rgba(0,0,0,.12);display:flex;align-items:center;justify-content:space-between;}
+    .modalBody{padding:12px 14px;background:rgba(255,255,255,.10);}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+    .field label{font-size:12px;font-weight:1000;opacity:.9}
+    .field input{width:100%;padding:12px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.20);
+      background:rgba(255,255,255,.12);color:#fff;font-size:16px;outline:none;}
+    .modalFoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px;background:rgba(0,0,0,.12);}
+    .flatBtn{padding:12px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.10);color:#fff;font-weight:1100;cursor:pointer;}
+    .flatBtn.ok{background:linear-gradient(180deg,#1e88e5,#1565c0);border-color:transparent;}
+    .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 12px;border-radius:12px;
+      opacity:0;transition:.2s opacity;box-shadow:var(--shadow);z-index:80;font-weight:900;max-width:92vw;text-align:center;}
+    .toast.show{opacity:1}
+    input[type="file"]{display:none}
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <div class="left">
+    <button class="iconbtn" id="backBtn" style="display:none;">←</button>
+    <div class="title" id="topTitle">Rąstų skaičiuoklė</div>
+  </div>
+  <div class="right">
+    <button class="iconbtn" id="exportBtn" title="Eksportas">⤓</button>
+    <label class="iconbtn" title="Importas" for="importFile">⤒</label>
+    <input type="file" id="importFile" accept="application/json" />
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card" id="viewProjects">
+    <div class="row" style="background:rgba(0,0,0,.10);">
+      <div style="font-weight:1100;">Projektai</div>
+      <button class="primaryBtn" id="newProjectBtn">+ Naujas</button>
+    </div>
+    <div id="projectList"></div>
+  </div>
+
+  <div class="card" id="viewProject" style="display:none;">
+    <div class="projHeader">
+      <div class="meta">
+        <div class="name" id="projName">—</div>
+        <div class="sub" id="projSub">—</div>
+      </div>
+      <div class="actions">
+        <button class="primaryBtn" id="newCalcBtn">Naujas skaičiavimas</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="c1"><span class="dot c1"></span>1 sort</div>
+      <div class="tab" data-tab="c2"><span class="dot c2"></span>3 sort</div>
+      <div class="tab" data-tab="c3"><span class="dot c3"></span>Balansas</div>
+    </div>
+
+    <div id="diamList"></div>
+
+    <div class="totals">
+      <div class="box"><div class="k">Viso vnt.</div><div class="v" id="totalQty">0</div></div>
+      <div class="box"><div class="k">Viso m³</div><div class="v" id="totalM3">0.000</div></div>
+      <div class="box"><div class="k">Ilgis</div><div class="v" id="lenShow">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="modalBack" id="modalProject">
+  <div class="modal">
+    <div class="modalHead"><div>Naujas projektas</div><button class="iconbtn" id="closeProjectModal">✕</button></div>
+    <div class="modalBody">
+      <div class="field"><label>Pavadinimas</label><input id="projectNameInput" placeholder="Pvz. Eglė, sklypas Nr.3"></div>
+      <div class="field"><label>Pastaba</label><input id="projectNoteInput" placeholder="Nebūtina"></div>
+    </div>
+    <div class="modalFoot">
+      <button class="flatBtn" id="cancelProject">CANCEL</button>
+      <button class="flatBtn ok" id="okProject">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="modalBack" id="modalCalc">
+  <div class="modal">
+    <div class="modalHead"><div>Naujas skaičiavimas</div><button class="iconbtn" id="closeCalcModal">✕</button></div>
+    <div class="modalBody">
+      <div class="field"><label>Pavadinimas</label><input id="calcNameInput"></div>
+      <div class="field"><label>Rąstų ilgis, m</label><input id="calcLenInput" inputmode="decimal" placeholder="Pvz. 4.0"></div>
+      <div class="field"><label>Komentaras</label><input id="calcNoteInput" placeholder="Nebūtina"></div>
+      <div style="opacity:.9;font-size:12px;font-weight:900;line-height:1.35;">
+        Ilgis: 2.1–6.4 (žingsnis 0.1), skersmuo: 3–70.
+      </div>
+    </div>
+    <div class="modalFoot">
+      <button class="flatBtn" id="cancelCalc">CANCEL</button>
+      <button class="flatBtn ok" id="okCalc">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="table.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const toastEl = $("#toast");
+function toast(msg){ toastEl.textContent=msg; toastEl.classList.add("show"); setTimeout(()=>toastEl.classList.remove("show"), 1600); }
+
+const DATA = window.RASTU_DATA;
+const LENGTHS = DATA.lengths;
+
+function nowStamp(){
+  const d=new Date(); const p=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function roundToStep(x, step=0.1){ return Math.round(x/step)*step; }
+function toFixed3(n){ return (Math.round(n*1000)/1000).toFixed(3); }
+
+function getUnitM3(d, len){
+  const row = DATA.table[String(d)];
+  const idx = LENGTHS.indexOf(len);
+  if(!row || idx === -1) return null;
+  return row[idx];
+}
+
+const STORAGE_KEY="rastu_pwa_full_v1";
+function loadState(){
+  try{ const raw=localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : {projects:[], activeProjectId:null, activeCalcId:null}; }
+  catch(e){ return {projects:[], activeProjectId:null, activeCalcId:null}; }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+let state = loadState();
+let activeTab="c1";
+
+const viewProjects=$("#viewProjects"), viewProject=$("#viewProject"), backBtn=$("#backBtn"), topTitle=$("#topTitle");
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function showProjects(){
+  viewProjects.style.display=""; viewProject.style.display="none";
+  backBtn.style.display="none"; topTitle.textContent="Rąstų skaičiuoklė";
+  renderProjects();
+}
+function showProject(id){
+  state.activeProjectId=id;
+  const p=state.projects.find(x=>x.id===id);
+  if(!p){ showProjects(); return; }
+  viewProjects.style.display="none"; viewProject.style.display="";
+  backBtn.style.display=""; topTitle.textContent="Skaičiavimas";
+  $("#projName").textContent=p.name;
+  $("#projSub").textContent=`${p.note||"—"} • skaičiavimų: ${p.calcs.length}`;
+
+  if(!p.calcs.length){ state.activeCalcId=null; $("#lenShow").textContent="—"; }
+  else{
+    if(!state.activeCalcId || !p.calcs.some(c=>c.id===state.activeCalcId)) state.activeCalcId=p.calcs[p.calcs.length-1].id;
+    const c=p.calcs.find(x=>x.id===state.activeCalcId);
+    $("#lenShow").textContent=c ? `${c.len.toFixed(1)} m` : "—";
+  }
+  saveState();
+  renderDiameters();
+  renderTotals();
+}
+
+function renderProjects(){
+  const list=$("#projectList");
+  list.innerHTML="";
+  if(!state.projects.length){
+    const r=document.createElement("div");
+    r.className="row";
+    r.innerHTML=`<div class="meta"><div class="name">Nėra projektų</div><div class="sub">Spausk “+ Naujas”</div></div>`;
+    list.appendChild(r);
+    return;
+  }
+  state.projects.forEach(p=>{
+    const r=document.createElement("div");
+    r.className="row";
+    r.innerHTML=`
+      <div class="meta">
+        <div class="name">${escapeHtml(p.name)}</div>
+        <div class="sub">${escapeHtml(p.note||"—")} • ${p.calcs.length} skaičiav.</div>
+      </div>
+      <button class="go">›</button>
+    `;
+    r.querySelector(".go").onclick=()=>showProject(p.id);
+    list.appendChild(r);
+  });
+}
+
+function renderDiameters(){
+  const list=$("#diamList");
+  list.innerHTML="";
+  const p=state.projects.find(x=>x.id===state.activeProjectId);
+  const c=p?.calcs.find(x=>x.id===state.activeCalcId);
+  if(!c){
+    const r=document.createElement("div");
+    r.className="row";
+    r.innerHTML=`<div class="meta"><div class="name">Nėra skaičiavimo</div><div class="sub">Spausk “Naujas skaičiavimas”</div></div>`;
+    list.appendChild(r);
+    return;
+  }
+  for(let d=3; d<=70; d++){
+    const key=String(d);
+    if(!c.items[key]) c.items[key]={c1:0,c2:0,c3:0,hist:[]};
+    const it=c.items[key];
+    const unit=getUnitM3(d, c.len);
+    const row=document.createElement("div");
+    row.className="diamRow";
+    row.innerHTML=`
+      <div class="dLabel">${d}</div>
+      <div class="counts">
+        <div class="pill c1"><div><small>1</small> <span class="val">${it.c1}</span></div><div class="m3">${toFixed3(unit*it.c1)}</div></div>
+        <div class="pill c2"><div><small>3</small> <span class="val">${it.c2}</span></div><div class="m3">${toFixed3(unit*it.c2)}</div></div>
+        <div class="pill c3"><div><small>B</small> <span class="val">${it.c3}</span></div><div class="m3">${toFixed3(unit*it.c3)}</div></div>
+      </div>
+      <div style="display:grid;gap:8px;justify-items:end;">
+        <button class="plusBtn">+</button>
+        <button class="undoBtn">↩</button>
+      </div>
+    `;
+    row.querySelector(".plusBtn").onclick=()=>addCount(d, activeTab, 1);
+    row.querySelector(".undoBtn").onclick=()=>undoLast(d);
+    list.appendChild(row);
+  }
+  saveState();
+}
+
+function addCount(d, tab, delta){
+  const p=state.projects.find(x=>x.id===state.activeProjectId);
+  const c=p?.calcs.find(x=>x.id===state.activeCalcId);
+  if(!c) return;
+  const key=String(d);
+  if(!c.items[key]) c.items[key]={c1:0,c2:0,c3:0,hist:[]};
+  const it=c.items[key];
+  it[tab]=Math.max(0,(it[tab]||0)+delta);
+  it.hist.push({field:tab, delta, ts:Date.now()});
+  saveState();
+  renderDiameters();
+  renderTotals();
+}
+
+function undoLast(d){
+  const p=state.projects.find(x=>x.id===state.activeProjectId);
+  const c=p?.calcs.find(x=>x.id===state.activeCalcId);
+  if(!c) return;
+  const it=c.items[String(d)];
+  if(!it || !it.hist.length){ toast("Nėra ką atšaukti"); return; }
+  const last=it.hist.pop();
+  it[last.field]=Math.max(0,(it[last.field]||0)-last.delta);
+  saveState();
+  renderDiameters();
+  renderTotals();
+}
+
+function renderTotals(){
+  const p=state.projects.find(x=>x.id===state.activeProjectId);
+  const c=p?.calcs.find(x=>x.id===state.activeCalcId);
+  if(!c){ $("#totalQty").textContent="0"; $("#totalM3").textContent="0.000"; return; }
+  let tq=0, tm=0;
+  for(let d=3; d<=70; d++){
+    const it=c.items[String(d)];
+    if(!it) continue;
+    const unit=getUnitM3(d, c.len);
+    const q=(it.c1||0)+(it.c2||0)+(it.c3||0);
+    tq+=q;
+    tm += unit*(it.c1||0) + unit*(it.c2||0) + unit*(it.c3||0);
+  }
+  $("#totalQty").textContent=String(tq);
+  $("#totalM3").textContent=toFixed3(tm);
+  $("#lenShow").textContent=`${c.len.toFixed(1)} m`;
+}
+
+$$(".tab").forEach(t=>{
+  t.onclick=()=>{
+    $$(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    activeTab=t.dataset.tab;
+    toast(activeTab==="c1"?"1 sort":activeTab==="c2"?"3 sort":"Balansas");
+  };
+});
+
+backBtn.onclick=()=>{ state.activeProjectId=null; state.activeCalcId=null; saveState(); showProjects(); };
+
+function openModal(id){ $(id).style.display="flex"; }
+function closeModal(id){ $(id).style.display="none"; }
+
+$("#newProjectBtn").onclick=()=>{ $("#projectNameInput").value=""; $("#projectNoteInput").value=""; openModal("#modalProject"); };
+$("#closeProjectModal").onclick=()=>closeModal("#modalProject");
+$("#cancelProject").onclick=()=>closeModal("#modalProject");
+$("#okProject").onclick=()=>{
+  const name=$("#projectNameInput").value.trim();
+  const note=$("#projectNoteInput").value.trim();
+  if(!name){ toast("Įrašyk pavadinimą"); return; }
+  const id="p_"+Math.random().toString(16).slice(2);
+  state.projects.unshift({id,name,note,createdAt:nowStamp(),calcs:[]});
+  saveState();
+  closeModal("#modalProject");
+  renderProjects();
+  toast("Projektas sukurtas");
+};
+
+$("#newCalcBtn").onclick=()=>{
+  const p=state.projects.find(x=>x.id===state.activeProjectId);
+  if(!p){ toast("Nėra projekto"); return; }
+  $("#calcNameInput").value=nowStamp();
+  $("#calcLenInput").value="4.0";
+  $("#calcNoteInput").value="";
+  openModal("#modalCalc");
+};
+$("#closeCalcModal").onclick=()=>closeModal("#modalCalc");
+$("#cancelCalc").onclick=()=>closeModal("#modalCalc");
+$("#okCalc").onclick=()=>{
+  const p=state.projects.find(x=>x.id===state.activeProjectId);
+  if(!p){ toast("Nėra projekto"); return; }
+  const name=$("#calcNameInput").value.trim() || nowStamp();
+  let len=Number(String($("#calcLenInput").value).replace(",", "."));
+  len=roundToStep(len,0.1);
+  if(!Number.isFinite(len)){ toast("Ilgis neteisingas"); return; }
+  if(len<2.1||len>6.4){ toast("Ilgis turi būti 2.1–6.4"); return; }
+  if(!LENGTHS.includes(len)){ toast("Ilgis turi būti su žingsniu 0.1"); return; }
+  const id="c_"+Math.random().toString(16).slice(2);
+  p.calcs.push({id,name,len,note:$("#calcNoteInput").value.trim(),createdAt:nowStamp(),items:{}});
+  state.activeCalcId=id;
+  saveState();
+  closeModal("#modalCalc");
+  $("#projSub").textContent=`${p.note||"—"} • skaičiavimų: ${p.calcs.length}`;
+  renderDiameters(); renderTotals();
+  toast("Skaičiavimas sukurtas");
+};
+
+$("#exportBtn").onclick=()=>{
+  const payload={exportedAt:new Date().toISOString(), state};
+  const blob=new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download="rastu_export.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  toast("Eksportuota");
+};
+
+$("#importFile").addEventListener("change", async (ev)=>{
+  const f=ev.target.files?.[0];
+  if(!f) return;
+  try{
+    const txt=await f.text();
+    const data=JSON.parse(txt);
+    if(!data?.state?.projects) throw new Error("Blogas formatas");
+    state=data.state;
+    saveState();
+    toast("Importuota");
+    showProjects();
+  }catch(e){
+    alert("Nepavyko importuoti. Patikrink JSON failą.");
+  }finally{
+    ev.target.value="";
+  }
+});
+
+if(state.activeProjectId && state.projects.some(p=>p.id===state.activeProjectId)) showProject(state.activeProjectId);
+else showProjects();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{ navigator.serviceWorker.register("./service-worker.js").catch(()=>{}); });
+}
+</script>
+</body>
+</html>
